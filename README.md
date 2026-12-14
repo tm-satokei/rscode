@@ -32,17 +32,22 @@ Builds for macOS, Linux and Windows.
 
 Build this fork from the `feat/editor-background-image` branch using the [build instructions](#build). The upstream download does not include this feature.
 
-Open **Preferences: Open User Settings (JSON)** and set an absolute path to a local image. Workspace settings cannot select the file.
+Open **Settings**, select **User**, and search for `@id:editor.backgroundImage`. Click **Choose Image…** to pick a local file. The preview shows sample text over your image. Drag **Opacity** to preview changes and release to save. **Remove** clears the path and leaves the original file intact.
+
+Choose **Cover** to crop the image or **Contain** to show it in full. Use the nine dots under **Position** to anchor the crop or align the image in the available space. **Fill** stretches the image to the viewport, so position is disabled.
+
+You can also set the same options in **Preferences: Open User Settings (JSON)**. Workspace settings cannot select the file.
 
 ```json
 {
   "editor.backgroundImage": "/Users/me/Pictures/background.jpg",
   "editor.backgroundImageOpacity": 0.15,
-  "editor.backgroundImageFit": "cover"
+  "editor.backgroundImageFit": "cover",
+  "editor.backgroundImagePosition": "center"
 }
 ```
 
-The image stays centered behind the text as you scroll. Choose `cover` to crop, `contain` to show the entire image, or `fill` to stretch. Opacity ranges from 0 to 1 and affects only the image. Clear the path to disable it.
+The image stays fixed as you scroll. Opacity ranges from 0 to 1 and affects only the image. Position defaults to `center` and also accepts `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom`, and `bottom-right`.
 
 ## Benchmark
 

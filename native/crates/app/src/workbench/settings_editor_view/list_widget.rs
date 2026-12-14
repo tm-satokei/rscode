@@ -799,7 +799,7 @@ fn odd_row_background() -> Rgba {
 }
 
 /// A `monaco-text-button` with the default button styles, primary or secondary.
-fn text_button(workbench: &Workbench, label: &'static str, primary: bool) -> gpui::Div {
+pub(super) fn text_button(workbench: &Workbench, label: &'static str, primary: bool) -> gpui::Div {
     let (background, foreground, hover) = match primary {
         true => ("button.background", "button.foreground", "button.hoverBackground"),
         false => ("button.secondaryBackground", "button.secondaryForeground", "button.secondaryHoverBackground"),

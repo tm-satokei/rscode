@@ -222,3 +222,39 @@ fn dragging_the_toc_sash_resizes_the_toc_and_stores_its_width(cx: &mut TestAppCo
     cx.run_until_parked();
     assert_eq!(toc_width(&workbench, cx), 150., "reopening starts at the stored width");
 }
+
+#[gpui::test]
+fn background_image_controls_save_user_settings(cx: &mut TestAppContext) {
+    let (workbench, cx) = settings_editor_window(cx);
+    cx.simulate_input("editor.backgroundImage");
+    cx.executor().advance_clock(SEARCH_DELAY);
+    cx.run_until_parked();
+    let click = |cx: &mut VisualTestContext, selector: &'static str| {
+        let bounds = cx.debug_bounds(selector).unwrap_or_else(|| panic!("missing {selector}"));
+        cx.simulate_click(bounds.center(), gpui::Modifiers::none());
+        cx.run_until_parked();
+    };
+    let read = |cx: &mut VisualTestContext, key: &str| workbench.read_with(cx, |workbench, _| workbench.setting(key));
+    click(cx, "background-choose");
+    assert!(cx.did_prompt_for_paths());
+    let image = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../port/assets/icon.png");
+    cx.simulate_path_prompt_response(|_| Some(vec![image.clone()]));
+    cx.run_until_parked();
+    assert_eq!(read(cx, "editor.backgroundImage"), json!(image));
+    assert!(cx.debug_bounds("background-preview").is_some());
+    click(cx, "background-contain");
+    assert_eq!(read(cx, "editor.backgroundImageFit"), "contain");
+    click(cx, "background-position-bottom-right");
+    assert_eq!(read(cx, "editor.backgroundImagePosition"), "bottom-right");
+    let slider = cx.debug_bounds("background-opacity").unwrap();
+    let start = slider.center() - point(px(20.), px(0.));
+    cx.simulate_mouse_down(start, MouseButton::Left, gpui::Modifiers::none());
+    cx.simulate_mouse_move(slider.center(), MouseButton::Left, gpui::Modifiers::none());
+    assert_eq!(read(cx, "editor.backgroundImageOpacity"), json!(0.15));
+    cx.simulate_mouse_up(slider.center(), MouseButton::Left, gpui::Modifiers::none());
+    cx.run_until_parked();
+    assert_eq!(read(cx, "editor.backgroundImageOpacity"), json!(0.5));
+    click(cx, "background-remove");
+    assert_eq!(read(cx, "editor.backgroundImage"), "");
+    assert!(image.exists());
+}

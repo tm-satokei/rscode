@@ -2,6 +2,7 @@
 //! preferencesWidgets.ts and settingsSearchMenu.ts) in the modal editor part, styled as media/settingsEditor2.css,
 //! media/settingsWidgets.css and the modern UI overrides draw it.
 
+mod background;
 mod list_widget;
 mod search_suggest;
 #[cfg(test)]
@@ -111,6 +112,7 @@ pub struct SettingsEditor {
     toc_list: ListState,
     /// The TOC and the tree side by side; the TOC width persists under `settingsEditor2.splitViewWidth`.
     split: Option<SplitView>,
+    background_drag: Option<u8>,
     sash_hovered: bool,
     sash_hover: Option<Task<()>>,
     searching: Option<Task<()>>,
@@ -152,6 +154,7 @@ impl SettingsEditor {
             tree: ListState::new(0, ListAlignment::Top, px(400.)).with_whole_pixel_item_heights(),
             toc_list: ListState::new(0, ListAlignment::Top, px(200.)),
             split: None,
+            background_drag: None,
             sash_hovered: false,
             sash_hover: None,
             searching: None,
@@ -430,6 +433,7 @@ impl Workbench {
     pub(super) fn dispose_settings_editor(&mut self, cx: &mut Context<Self>) {
         self.settings_write_now(cx);
         let editor = &mut self.settings_editor;
+        editor.background_drag = None;
         editor.open = false;
         editor.searching = None;
         editor.dropdown = None;
@@ -698,6 +702,7 @@ impl Workbench {
     fn set_settings_target(&mut self, target: Target, folder: Option<PathBuf>, cx: &mut Context<Self>) {
         self.settings_write_now(cx);
         let editor = &mut self.settings_editor;
+        editor.background_drag = None;
         editor.target = target;
         editor.folder = folder;
         editor.value = None;
@@ -1553,6 +1558,9 @@ impl Workbench {
 
     /// The control of a non-boolean setting: a select, a text input, a list of values, or Edit in settings.json.
     fn setting_control(&mut self, index: usize, kind: ValueType, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        if self.settings_editor.model.settings[index].key == "editor.backgroundImage" && self.background_controls_enabled(index) {
+            return self.background_controls(index, window, cx);
+        }
         match kind {
             ValueType::Enum => self.enum_control(index, cx),
             kind if is_text_control(kind) => self.text_control(index, kind, window, cx),

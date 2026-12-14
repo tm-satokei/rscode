@@ -1486,3 +1486,5 @@ Scope: several VS Code galleries in `extensions.stores`, one merged search, `@st
 ## Fork decision: optional editor background image
 
 This fork extends the upstream text editor with a machine-local image. Kitty's `kitty/options/definition.py` separates the image path and layout, and WezTerm's `config/src/background.rs` supports opacity and cover/contain sizing. The fork uses those choices with GPUI's existing asynchronous image cache and object fitting in `native/crates/app/src/workbench/editor_view/background_image.rs::editor_background_image`. The layer is the first child of the clipped text area, outside the scrolling rows. No image is requested by default.
+
+The fork's Settings editor adds a picker, opacity preview, fit controls and a nine-point anchor in `native/crates/app/src/workbench/settings_editor_view/background.rs::background_controls`. The panel reuses the editor layer and saves the slider value on release. For off-center placement, `native/crates/app/src/workbench/editor_view/background_image.rs::background_layer` aligns GPUI's fitted image bounds inside the viewport and paints the first frame.
