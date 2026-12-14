@@ -16,7 +16,6 @@ use gpui::{
     PathBuilder, Rgba, ScrollDelta, ScrollEvent, Stateful, StyledText, Task, Window, canvas, div, fill, font, point, prelude::*, px, rgb, size,
 };
 
-mod background_image;
 pub(super) mod diff_editor_view;
 pub(super) mod diff_gutter;
 pub(super) mod drag_and_drop;
@@ -345,7 +344,7 @@ impl Workbench {
     /// inline while the group is active (else its description), and the actions at half opacity in an inactive group.
     fn single_editor_tab_title(&self, editor: &OpenEditor, breadcrumbs: bool, window: &Window, cx: &mut Context<Self>) -> gpui::Stateful<Div> {
         let active_group = !self.editor_groups.drawing_inactive;
-        let title = div().id("single-tab-title").debug_selector(|| "single-tab-title".into()).h(px(SINGLE_TAB_TITLE_HEIGHT)).flex_none().flex().bg(self.color("editorGroupHeader.noTabsBackground"));
+        let title = div().id("single-tab-title").debug_selector(|| "single-tab-title".into()).h(px(SINGLE_TAB_TITLE_HEIGHT)).flex_none().flex().bg(self.surface_background(self.color("editorGroupHeader.noTabsBackground")));
         let Some(index) = self.editors.active_index() else { return title };
         let tab = &self.editors.editors[index];
         let foreground = match active_group {
@@ -504,6 +503,7 @@ impl Workbench {
     /// `--modern-ui-connected-tab-strip-background` (connectedEditorTabs.ts): the connected tabs background,
     /// else the tabs background, else the editor's.
     pub(super) fn tab_strip_background(&self) -> Rgba {
+        if self.has_window_background { return gpui::transparent_black().into(); }
         ["editorGroupHeader.connectedTabsBackground", "editorGroupHeader.tabsBackground", "editor.background"]
             .into_iter()
             .find_map(|key| self.theme.color(key))
@@ -525,7 +525,7 @@ impl Workbench {
 
     fn pill_tab_strip_background(&self) -> Rgba {
         let editor = self.color("editor.background");
-        self.theme.color("editorGroupHeader.tabsBackground").map_or(editor, |tabs| crate::theme::make_opaque(tabs, editor))
+        self.surface_background(self.theme.color("editorGroupHeader.tabsBackground").map_or(editor, |tabs| crate::theme::make_opaque(tabs, editor)))
     }
 
     /// `--modern-ui-connected-tab-border`: a customized tab border, else `modernPanel.border` (1.148), the header's tabs
@@ -1083,7 +1083,7 @@ impl Workbench {
             .flex_none()
             .overflow_hidden()
             .flex()
-            .bg(self.color("breadcrumb.background"))
+            .bg(self.surface_background(self.color("breadcrumb.background")))
             .text_color(foreground)
             .child(self.breadcrumbs_widget(editor, false, cx))
             .children(self.editor_type_picker(cx))
@@ -1450,7 +1450,6 @@ impl Workbench {
         let in_multi_diff = self.editors.multi_diff_side(model_id).is_some();
         self.editor_accessibility(div().id(("text-area", editor.model_id as usize)), editor, window)
             .debug_selector(move || format!("text-area-{model_id}"))
-            .children(self.editor_background_image())
             .flex_1()
             .relative()
             .overflow_hidden()
@@ -3888,6 +3887,28 @@ mod tests {
     }
 
     #[gpui::test]
+    fn background_image_covers_an_empty_window_and_welcome(cx: &mut TestAppContext) {
+        let image = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../port/assets/icon.png");
+        let settings = json!({"editor.backgroundImage": image, "editor.backgroundImageFit": "fill"});
+        let (dir, workbench, cx) = workbench_in("window-background", &settings.to_string(), cx);
+        cx.run_until_parked();
+        let viewport = cx.update(|window, _| window.viewport_size());
+        assert!(workbench.read_with(cx, |w, _| w.editors.active().is_none()));
+        assert_eq!(cx.debug_bounds("editor-background-image").unwrap().size, viewport);
+        workbench.update_in(cx, |w, window, cx| drop(w.execute_command("workbench.action.openWalkthrough", vec![], window, cx)));
+        cx.run_until_parked();
+        assert!(workbench.read_with(cx, |w, _| w.editors.active().is_some()));
+        assert_eq!(cx.debug_bounds("editor-background-image").unwrap().size, viewport);
+        assert_eq!(workbench.read_with(cx, |w, _| w.surface_background(w.color("editor.background")).a), 0.);
+        std::fs::write(dir.join("User/settings.json"), "{}").unwrap();
+        workbench.update(cx, |w, cx| w.reload_changed_settings_files(cx));
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("editor-background-image").is_none());
+        assert!(!workbench.read_with(cx, |w, _| w.has_window_background));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[gpui::test]
     fn editor_background_image_follows_user_settings(cx: &mut TestAppContext) {
         let (dir, workbench, cx) = workbench_in("background-image", "{}", cx);
         let file = dir.join("a.txt");
@@ -3905,7 +3926,8 @@ mod tests {
             std::fs::write(dir.join("User/settings.json"), settings.to_string()).unwrap();
             workbench.update(cx, |workbench, cx| workbench.reload_changed_settings_files(cx));
             cx.run_until_parked();
-            assert_eq!(cx.debug_bounds("editor-background-image"), visible.then_some(bounds));
+            let viewport = cx.update(|window, _| window.viewport_size());
+            assert_eq!(cx.debug_bounds("editor-background-image").map(|b| b.size), visible.then_some(viewport));
             assert_eq!(cx.debug_bounds(area), Some(bounds));
         }
         std::fs::remove_dir_all(dir).unwrap();

@@ -446,6 +446,7 @@ impl Workbench {
         let Some(group) = self.part_active_group(part) else { return div().into_any_element() };
         self.sync_editors(cx);
         let viewport = window.viewport_size();
+        let background = self.window_background(window, cx);
         let title = self.with_group(group, |workbench| workbench.window_title());
         window.set_window_title(&title);
         let always_on_top = super::host::is_always_on_top(window);
@@ -471,6 +472,7 @@ impl Workbench {
             .text_size(px(13.))
             .capture_key_up(cx.listener(|workbench, event: &gpui::KeyUpEvent, _, cx| workbench.key_up(event, cx)))
             .on_key_down(cx.listener(Self::tab_key_down))
+            .children(background)
             .child(title_bar)
             .child(editor)
             .when(self.is_status_bar_visible() && !compact, |root| root.child(status_bar))
@@ -520,7 +522,7 @@ impl Workbench {
             .justify_end()
             .items_center()
             .px(px(12.))
-            .bg(background)
+            .bg(self.surface_background(background))
             .text_color(foreground)
             .text_size(px(12.))
             // statusbarpart.css: the focused part's 1px `statusBar.focusBorder` outline, as in the main window.

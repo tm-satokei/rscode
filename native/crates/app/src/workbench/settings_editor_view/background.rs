@@ -61,7 +61,7 @@ impl Workbench {
         };
         let preview = div().debug_selector(|| "background-preview".into()).relative().overflow_hidden().w_full().h(px(104.)).rounded(px(5.))
             .bg(self.color("editor.background")).text_color(self.color("editor.foreground")).border_1().border_color(self.color("settings.focusedRowBorder"))
-            .children(self.background_layer(self.settings_editor.background_drag))
+            .children(self.background_layer(self.settings_editor.background_drag, window, cx))
             .child(div().absolute().inset_0().flex().items_center().justify_center().child(message.unwrap_or("fn main() { println!(\"Hello, world!\"); }")));
         let buttons = div().flex().gap(px(8.))
             .child(text_button(self, "Choose Image…", true).id("background-choose").debug_selector(|| "background-choose".into())

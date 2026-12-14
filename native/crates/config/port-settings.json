@@ -2,7 +2,7 @@
   "editor.backgroundImage": {
     "type": "string",
     "default": "",
-    "description": "Absolute path to a local image behind the editor text. Leave empty to disable.",
+    "description": "Absolute path to a local image behind the entire workbench. Leave empty to disable.",
     "scope": 2,
     "section": { "id": "editor", "title": "Text Editor", "order": 5 }
   },
@@ -19,16 +19,16 @@
     "type": "string",
     "enum": ["top-left", "top", "top-right", "left", "center", "right", "bottom-left", "bottom", "bottom-right"],
     "default": "center",
-    "description": "Align the background image when cropping or fitting it inside the editor.",
+    "description": "Align the background image when cropping or fitting it inside the window.",
     "scope": 2,
     "section": { "id": "editor", "title": "Text Editor", "order": 5 }
   },
   "editor.backgroundImageFit": {
     "type": "string",
     "enum": ["cover", "contain", "fill"],
-    "enumDescriptions": ["Crop to cover the editor.", "Show the entire image without stretching.", "Stretch to the editor dimensions."],
+    "enumDescriptions": ["Crop to cover the window.", "Show the entire image without stretching.", "Stretch to the window dimensions."],
     "default": "cover",
-    "description": "How to resize the editor background image.",
+    "description": "How to resize the window background image.",
     "scope": 2,
     "section": { "id": "editor", "title": "Text Editor", "order": 5 }
   },

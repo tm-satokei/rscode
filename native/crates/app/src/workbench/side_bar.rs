@@ -39,7 +39,7 @@ impl Workbench {
         // floatingPanels.css (1.150.0): the part takes `surface.background`, its `.content` the side bar's color, so the
         // transparent 1px edge at the activity bar shows the surface (white in Light Modern).
         let part_background = self.theme.modern_side_bar_background().unwrap_or_else(|| self.color("surface.background"));
-        let card = div().flex_1().min_w_0().overflow_hidden().flex().flex_col().bg(part_background);
+        let card = div().flex_1().min_w_0().overflow_hidden().flex().flex_col().bg(self.surface_background(part_background));
         let card = if self.compact_density() {
             // floatingPanels.css: a right rail draws the seam it shares with the side bar.
             let edges = [false, !(activity_bar_visible && !left), true, self.part_at_left_edge(super::layout::Part::SideBar)];
@@ -58,7 +58,7 @@ impl Workbench {
             .min_h_0()
             .flex()
             .flex_col()
-            .bg(self.color("sideBar.background"))
+            .bg(self.surface_background(self.color("sideBar.background")))
             .when(compact == Some(false), |content| content.child(self.compact_activity_bar(false, cx)))
             .child(self.side_bar_view(window, cx))
             .when(compact == Some(true), |content| content.child(self.compact_activity_bar(true, cx)));

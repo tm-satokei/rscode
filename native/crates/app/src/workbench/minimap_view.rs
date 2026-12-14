@@ -594,7 +594,7 @@ impl Workbench {
 
     /// `MinimapOptions._getMinimapBackground`: `minimap.background`, else the token color map's default background.
     fn minimap_background(&self) -> Rgba {
-        self.theme.color("minimap.background").unwrap_or_else(|| Rgba::try_from(self.theme.tokens.color_map()[2].as_str()).expect("the token color map holds hex colors"))
+        self.surface_background(self.theme.color("minimap.background").unwrap_or_else(|| Rgba::try_from(self.theme.tokens.color_map()[2].as_str()).expect("the token color map holds hex colors")))
     }
 
     /// The shadow left of the 6px strip: the strip's blurred box, outside the box itself.

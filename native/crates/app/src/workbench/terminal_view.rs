@@ -1709,7 +1709,7 @@ impl Workbench {
             .flex_1()
             .min_h_0()
             .flex()
-            .bg(background)
+            .bg(self.surface_background(background))
             .when(tabs_left, |body| body.flex_row_reverse())
             .child(panes)
             .when(self.terminal_tabs_shown(), |body| body.child(self.terminal_tabs_list(tabs_left, window.current_view(), cx)))

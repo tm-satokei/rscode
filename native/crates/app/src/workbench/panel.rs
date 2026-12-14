@@ -586,7 +586,7 @@ impl Workbench {
     /// compositePart.ts title area under a header composite bar: the active container's title label, as the side
     /// bar's, and the title actions.
     fn icon_bar_title(&self, part: Part, label: Option<String>, view_actions: Option<(&'static str, AnyElement)>, actions: Vec<GlobalAction>, drop_feedback: bool, cx: &mut Context<Self>) -> Div {
-        let background = if drop_feedback { self.color("editorGroup.dropBackground") } else { self.color("sideBar.background") };
+        let background = if drop_feedback { self.color("editorGroup.dropBackground") } else { self.surface_background(self.color("sideBar.background")) };
         let (view_actions, global_actions) = self.pane_composite_actions(part, view_actions, actions, cx);
         let label = label.map(|label| div().min_w_0().truncate().pl(px(8.)).line_height(px(TITLE_HEIGHT)).text_size(px(12.)).font_weight(gpui::FontWeight::SEMIBOLD).text_color(self.foreground_or("sideBarTitle.foreground")).child(label));
         div()
@@ -654,7 +654,7 @@ impl Workbench {
     }
 
     fn pane_composite_card(&self, part: Part, background: &str) -> Div {
-        let card = div().flex_1().min_w_0().flex().flex_col().overflow_hidden().border_1().bg(self.color(background));
+        let card = div().flex_1().min_w_0().flex().flex_col().overflow_hidden().border_1().bg(self.surface_background(self.color(background)));
         if !self.compact_density() {
             return card.rounded(px(8.)).border_color(self.color(if part == Part::Panel { "surface.border" } else { self.theme.side_bar_card_border() }));
         }

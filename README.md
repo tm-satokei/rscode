@@ -47,7 +47,7 @@ You can also set the same options in **Preferences: Open User Settings (JSON)**.
 }
 ```
 
-The image stays fixed as you scroll. Opacity ranges from 0 to 1 and affects only the image. Position defaults to `center` and also accepts `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom`, and `bottom-right`.
+One image spans the window behind Welcome, empty groups, editors, sidebars, and the terminal. It stays fixed as you scroll. Opacity ranges from 0 to 1 and affects only the image. Position defaults to `center` and also accepts `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom`, and `bottom-right`.
 
 ## Benchmark
 

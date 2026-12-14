@@ -874,7 +874,7 @@ impl Workbench {
             .min_w_0()
             .min_h_0()
             .relative()
-            .bg(self.color("editor.background"))
+            .bg(self.surface_background(self.color("editor.background")))
             .when(floating, |card| match self.compact_density() {
                 // editorBorder.css: a compact editor has no left border unless it meets the window's left edge.
                 true => card.border_t_1().border_r_1().border_b_1().when(self.part_at_left_edge(super::layout::Part::Editor), |card| card.border_l_1()).border_color(gpui::transparent_black()),

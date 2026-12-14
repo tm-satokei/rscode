@@ -287,7 +287,7 @@ impl Workbench {
             .overflow_hidden()
             .text_size(px(13.))
             .line_height(px(16.))
-            .bg(self.color("welcomePage.background"))
+            .bg(self.surface_background(self.color("welcomePage.background")))
             .text_color(self.color("foreground"))
             .child(measure)
             .child(slide)

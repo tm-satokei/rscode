@@ -166,6 +166,7 @@ mod part_grid;
 mod part_view;
 mod zen_mode;
 mod activity;
+mod background_image;
 mod editor_progress;
 mod centered_layout;
 pub mod output_actions;
@@ -606,6 +607,7 @@ pub struct Workbench {
     /// The terminal Appearance item or panel the context menu shows.
     appearance: Option<appearance_customization::Appearance>,
     part_grid: part_grid::PartGrid,
+    has_window_background: bool,
     part_views: HashMap<part_view::CachedPart, gpui::Entity<part_view::PartView>>,
     zen_mode: zen_mode::ZenMode,
     named_layouts: named_layouts::NamedLayouts,
@@ -716,6 +718,7 @@ impl Render for Workbench {
         self.check_relaunch_settings(window, cx);
         self.sync_update_settings(cx);
         self.welcome_page_frame(window, cx);
+        let background = self.window_background(window, cx);
         self.follow_customize_layout(window, cx);
         let viewport = window.viewport_size();
         let window_border = self.theme.color("window.activeBorder");
@@ -766,6 +769,7 @@ impl Render for Workbench {
             .text_size(px(13.))
             .capture_key_up(cx.listener(|workbench, event: &gpui::KeyUpEvent, _, cx| workbench.key_up(event, cx)))
             .on_key_down(cx.listener(Self::tab_key_down))
+            .children(background)
             .child(grid)
             // Linux, a frameless window: its edges resize it, under the overlays.
             .children(title_bar_style::resize_edges(window))
@@ -1009,6 +1013,7 @@ impl Workbench {
             icon_select: Default::default(),
             appearance: None,
             part_grid: part_grid::PartGrid::default(),
+            has_window_background: false,
             part_views: HashMap::new(),
             zen_mode: Default::default(),
             named_layouts: Default::default(),
@@ -1676,7 +1681,7 @@ impl Workbench {
             .relative()
             .h(px(height))
             .flex_none()
-            .when_some(background, |bar, background| bar.bg(background))
+            .when_some(background, |bar, background| bar.bg(self.surface_background(background)))
             .when_some(border, |bar, border| bar.border_b_1().border_color(border))
             .child(center)
             .child(right)
@@ -1796,7 +1801,7 @@ impl Workbench {
             .py(px(if compact { 1. } else { 3. }))
             .border_1()
             // activitybarPart.ts `updateStyles` with the modern UI: the inactive background while the window is not focused.
-            .bg(self.color(if window.is_window_active() { "modernActivityBar.background" } else { "modernActivityBar.inactiveBackground" }))
+            .bg(self.surface_background(self.color(if window.is_window_active() { "modernActivityBar.background" } else { "modernActivityBar.inactiveBackground" })))
             .map(|bar| match compact {
                 // A left rail and a right rail after the side bar draw the seam beside them.
                 true => bar.border_color(gpui::transparent_black()).child(self.compact_card_strokes("modernActivityBar.border", [true, true, true, left || self.side_bar_visible()], true)),
@@ -2331,7 +2336,7 @@ impl Workbench {
             .px(px(self.status_bar_inline_inset()))
             // floatingPanels.css `.matches-shell-background`: the items center in the bar and the gap above it.
             .when(matches_shell, |bar| bar.pb(px(4.)))
-            .bg(background)
+            .bg(self.surface_background(background))
             .text_color(foreground)
             .text_size(px(12.))
             // statusbarpart.css: font-variant-numeric: tabular-nums.
