@@ -1,4 +1,29 @@
 {
+  "editor.backgroundImage": {
+    "type": "string",
+    "default": "",
+    "description": "Absolute path to a local image behind the editor text. Leave empty to disable.",
+    "scope": 2,
+    "section": { "id": "editor", "title": "Text Editor", "order": 5 }
+  },
+  "editor.backgroundImageOpacity": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 1,
+    "default": 0.15,
+    "description": "Opacity of the background image, from transparent (0) to opaque (1).",
+    "scope": 2,
+    "section": { "id": "editor", "title": "Text Editor", "order": 5 }
+  },
+  "editor.backgroundImageFit": {
+    "type": "string",
+    "enum": ["cover", "contain", "fill"],
+    "enumDescriptions": ["Crop to cover the editor.", "Show the entire image without stretching.", "Stretch to the editor dimensions."],
+    "default": "cover",
+    "description": "How to resize the centered editor background image.",
+    "scope": 2,
+    "section": { "id": "editor", "title": "Text Editor", "order": 5 }
+  },
   "extensions.gallery.serviceUrl": {
     "type": "string",
     "description": "Configure the Marketplace service URL to connect to",

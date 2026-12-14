@@ -16,6 +16,7 @@ use gpui::{
     PathBuilder, Rgba, ScrollDelta, ScrollEvent, Stateful, StyledText, Task, Window, canvas, div, fill, font, point, prelude::*, px, rgb, size,
 };
 
+mod background_image;
 pub(super) mod diff_editor_view;
 pub(super) mod diff_gutter;
 pub(super) mod drag_and_drop;
@@ -1449,6 +1450,7 @@ impl Workbench {
         let in_multi_diff = self.editors.multi_diff_side(model_id).is_some();
         self.editor_accessibility(div().id(("text-area", editor.model_id as usize)), editor, window)
             .debug_selector(move || format!("text-area-{model_id}"))
+            .children(self.editor_background_image())
             .flex_1()
             .relative()
             .overflow_hidden()
@@ -3883,6 +3885,30 @@ mod tests {
         let settings = Arc::new(Mutex::new(settings));
         let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, Languages::new(&[]), settings, HostSync::new(std::sync::mpsc::channel().0), cx));
         (dir, workbench, cx)
+    }
+
+    #[gpui::test]
+    fn editor_background_image_follows_user_settings(cx: &mut TestAppContext) {
+        let (dir, workbench, cx) = workbench_in("background-image", "{}", cx);
+        let file = dir.join("a.txt");
+        std::fs::write(&file, "hello").unwrap();
+        workbench.update_in(cx, |workbench, window, cx| workbench.open_file(file, true, window, cx));
+        cx.run_until_parked();
+        let id = workbench.read_with(cx, |workbench, _| workbench.editors.active().unwrap().model_id);
+        let area: &str = format!("text-area-{id}").leak();
+        let bounds = cx.debug_bounds(area).unwrap();
+        assert!(cx.debug_bounds("editor-background-image").is_none());
+
+        let image = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../port/assets/icon.png");
+        for (path, opacity, visible) in [(image.as_path(), 0.25, true), (image.as_path(), 0., false), (Path::new("relative.png"), 1., false)] {
+            let settings = json!({ "editor.backgroundImage": path, "editor.backgroundImageOpacity": opacity });
+            std::fs::write(dir.join("User/settings.json"), settings.to_string()).unwrap();
+            workbench.update(cx, |workbench, cx| workbench.reload_changed_settings_files(cx));
+            cx.run_until_parked();
+            assert_eq!(cx.debug_bounds("editor-background-image"), visible.then_some(bounds));
+            assert_eq!(cx.debug_bounds(area), Some(bounds));
+        }
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     /// Opens a file wrapped at column 20 with `editor.wrappingIndent` `indent`: its model id and the first view lines

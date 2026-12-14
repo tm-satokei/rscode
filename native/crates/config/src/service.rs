@@ -930,6 +930,22 @@ mod tests {
     }
 
     #[test]
+    fn editor_background_image_is_machine_local() {
+        let mut fixture = Fixture::new("editor-background-image", true);
+        let read = |fixture: &Fixture, key| fixture.settings.get_value(Some(key), &Overrides::default());
+        let key = "editor.backgroundImage";
+        assert_eq!(read(&fixture, key), Some(json!("")));
+        assert_eq!(read(&fixture, "editor.backgroundImageOpacity"), Some(json!(0.15)));
+        assert_eq!(read(&fixture, "editor.backgroundImageFit"), Some(json!("cover")));
+        fixture.write(key, Some(json!("/user.png")), Target::User).unwrap();
+        write_file(&fixture.folder("settings.json"), r#"{ "editor.backgroundImage": "/workspace.png" }"#);
+        fixture.settings.reload_changed_files();
+        assert_eq!(read(&fixture, key), Some(json!("/user.png")));
+        fixture.write(key, None, Target::User).unwrap();
+        assert_eq!(read(&fixture, key), Some(json!("")));
+    }
+
+    #[test]
     fn context_keys_follow_a_write() {
         let mut fixture = Fixture::new("context-keys", false);
         let key = "config.configurationEditing.service.testSetting";

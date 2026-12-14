@@ -28,6 +28,22 @@ Extensions come from Open VSX, and more VS Code galleries can be added as stores
 
 Builds for macOS, Linux and Windows.
 
+## Editor background image
+
+Build this fork from the `feat/editor-background-image` branch using the [build instructions](#build). The upstream download does not include this feature.
+
+Open **Preferences: Open User Settings (JSON)** and set an absolute path to a local image. Workspace settings cannot select the file.
+
+```json
+{
+  "editor.backgroundImage": "/Users/me/Pictures/background.jpg",
+  "editor.backgroundImageOpacity": 0.15,
+  "editor.backgroundImageFit": "cover"
+}
+```
+
+The image stays centered behind the text as you scroll. Choose `cover` to crop, `contain` to show the entire image, or `fill` to stretch. Opacity ranges from 0 to 1 and affects only the image. Clear the path to disable it.
+
 ## Benchmark
 
 Opening the VS Code 1.148.0 source (21,627 files) with warm caches, median of 5 runs:
